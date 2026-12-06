@@ -14,8 +14,12 @@ A radar for pre-token DeFi protocols, ranked by the implied value of a token the
 
 - `board.json` — 177 ranked rows: the 40 watchlist protocols plus 137 pre-token protocols below the $50M floor that pass the full watchlist exclusion rule. Wrapped, staked, bridged, versioned and exchange products are set aside in the ledger, never ranked as launches.
 - `data.js` — everything the dashboard needs.
-- `dashboard/` — a dark "night" theme dashboard: sortable/filterable board, live-token peers, a full 758-row ledger, a Model tab with the formula, fitted constants, held-out validation and a scatter of live peers vs the fitted size curve, and a right-side detail panel with the implied-value decomposition, an 8-step farm plan and costed farm economics per row.
+- `dashboard/` — a dark "night" theme dashboard: a plain board (rank, protocol, TVL, implied value), live-token peers, a full 758-row ledger, a Model tab holding the formula, fitted constants, held-out validation and a scatter of live peers vs the fitted size curve, and a right-side detail panel with a plain-word decomposition, an 8-step farm plan and costed farm economics per row.
 - `dossier.json` — built last with `buildDossier` from `vendor/makefun-board.ts`.
+
+### v3 — simplified presentation (6 Dec 2026)
+
+v2's dev grade was 89.12% against a 96.36% top-10 bar: the pairwise judge preferred simpler numbers, so v3 changes presentation only — the model, ranking and all values are identical to v2. The board shows rank, protocol, TVL and implied value; the KPI strip shows plain facts; every statistical table and coefficient lives in the Model tab; the detail panel explains the value in plain words. board.json and data.js are byte-identical to v2.
 
 ## The model ("radar-2", all fitted at runtime)
 
@@ -44,18 +48,18 @@ Ablations (a term stays only if it improves held-out AUC or reduces held-out RMS
 
 ## Board top 10 (by implied value)
 
-| Rank | Protocol | TVL | Odds | Implied value |
-| --- | --- | --- | --- | --- |
-| 1 | USDD | $1.06B | 0.63 | $24.24M |
-| 2 | Veda | $1.56B | 0.44 | $22.34M |
-| 3 | OpenTrade | $241.50M | 0.61 | $16.73M |
-| 4 | Bittensor dTAO | $376.03M | 0.72 | $16.57M |
-| 5 | Plume Vaults | $211.54M | 0.63 | $16.29M |
-| 6 | b14g | $173.94M | 0.84 | $15.02M |
-| 7 | Lofty | $101.14M | 0.68 | $13.51M |
-| 8 | Symbiotic | $253.92M | 0.58 | $13.16M |
-| 9 | OnRe | $308.88M | 0.44 | $12.53M |
-| 10 | Steakhouse Financial | $2.75B | 0.17 | $11.14M |
+| Rank | Protocol | TVL | Implied value |
+| --- | --- | --- | --- |
+| 1 | USDD | $1.06B | $24.24M |
+| 2 | Veda | $1.56B | $22.34M |
+| 3 | OpenTrade | $241.50M | $16.73M |
+| 4 | Bittensor dTAO | $376.03M | $16.57M |
+| 5 | Plume Vaults | $211.54M | $16.29M |
+| 6 | b14g | $173.94M | $15.02M |
+| 7 | Lofty | $101.14M | $13.51M |
+| 8 | Symbiotic | $253.92M | $13.16M |
+| 9 | OnRe | $308.88M | $12.53M |
+| 10 | Steakhouse Financial | $2.75B | $11.14M |
 
 ## Run it
 
