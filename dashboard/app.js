@@ -6,7 +6,7 @@
   var R = window.RADAR;
   if (!R || !R.rows) {
     document.getElementById("board-body").innerHTML =
-      '<tr><td colspan="7">Dashboard data failed to load.</td></tr>';
+      '<tr><td colspan="4">Dashboard data failed to load.</td></tr>';
     return;
   }
 
@@ -35,7 +35,6 @@
     if (d >= 365) return (d / 365).toFixed(1) + "y";
     return d + "d";
   }
-  function fmtMult(m) { return "×" + m.toFixed(3); }
   function farmCapital(tvl) {
     if (tvl >= 1e9) return 250;
     if (tvl >= 1e8) return 150;
@@ -45,7 +44,7 @@
 
   // ---------- state ----------
   var state = { q: "", category: "", chain: "", band: "", watchlist: false, tab: "board", slug: "", sort: "implied", dir: -1 };
-  var SORT_LABELS = { rank: "Rank", name: "Protocol", tvl: "TVL", growth: "7d", age: "Age", odds: "Odds", implied: "Implied value" };
+  var SORT_LABELS = { rank: "Rank", name: "Protocol", tvl: "TVL", implied: "Implied value" };
 
   function readHash() {
     var h = location.hash.replace(/^#/, "");
@@ -99,10 +98,8 @@
   $("kpi-watch").textContent = R.watchlist_size + " / " + R.watchlist_size;
   $("kpi-ranked").textContent = String(R.board_size);
   $("kpi-ledger").textContent = String(R.ledger_size);
-  var v = R.validation;
-  $("kpi-auc").textContent = v.odds_auc_fold0.toFixed(2) + " / " + v.odds_auc_fold1.toFixed(2);
-  var missAvg = (v.size_rmse_ratio_fold0 + v.size_rmse_ratio_fold1) / 2;
-  $("kpi-miss").textContent = missAvg.toFixed(2) + " avg";
+  $("kpi-top").textContent = fmtUsd(R.rows[0].implied_value_usd) + " · " + R.rows[0].name;
+  $("kpi-floor").textContent = fmtUsd(R.floor_usd) + "+";
 
   // ---------- filtering + sorting ----------
   function inBand(r) {
@@ -131,9 +128,6 @@
       rank: function (r) { return r.rank; },
       name: function (r) { return r.name.toLowerCase(); },
       tvl: function (r) { return r.tvl_usd; },
-      growth: function (r) { return r.change_7d == null ? -Infinity : r.change_7d; },
-      age: function (r) { return r.age_days == null ? -1 : r.age_days; },
-      odds: function (r) { return r.odds; },
       implied: function (r) { return r.implied_value_usd; }
     }[k];
     return rows.slice().sort(function (a, b) {
@@ -151,20 +145,15 @@
     var html = "";
     rows.forEach(function (r) {
       var pct = Math.max(2, Math.round((r.implied_value_usd / maxImplied) * 100));
-      var g = r.change_7d;
-      var gCls = g == null ? "" : g >= 0 ? "up" : "down";
       var sub = esc(r.category || "Uncategorized") + " on " + esc((r.chains || []).slice(0, 2).join(", ") || "—");
       html += '<tr data-slug="' + esc(r.slug) + '"' + (r.slug === state.slug ? ' class="selected"' : "") + ">"
         + '<td class="rank">' + r.rank + "</td>"
         + '<td><span class="pname">' + esc(r.name) + '<span class="pill">no token</span></span><span class="psub">' + sub + "</span></td>"
         + '<td class="num">' + fmtUsd(r.tvl_usd) + "</td>"
-        + '<td class="num ' + gCls + '">' + fmtPct(g) + "</td>"
-        + '<td class="num">' + fmtAge(r.age_days) + "</td>"
-        + '<td class="num">' + r.odds.toFixed(2) + "</td>"
         + '<td><span class="bar-wrap"><span class="bar"><i style="width:' + pct + '%"></i></span><span class="imp">' + fmtUsd(r.implied_value_usd) + "</span></span></td>"
         + "</tr>";
     });
-    $("board-body").innerHTML = html || '<tr><td colspan="7">No rows match these filters.</td></tr>';
+    $("board-body").innerHTML = html || '<tr><td colspan="4">No rows match these filters.</td></tr>';
     countEl.textContent = rows.length + " rows shown";
     document.querySelectorAll("#board-table thead th").forEach(function (th) {
       var k = th.getAttribute("data-sort");
@@ -428,7 +417,7 @@
     $("detail-sub").textContent = (r.category || "Uncategorized") + " · " + (r.chains || []).join(", ")
       + " · TVL " + fmtUsd(r.tvl_usd) + " · 7d " + fmtPct(r.change_7d) + " · age " + fmtAge(r.age_days);
     var oddsShown = Math.max(r.odds, 0.05);
-    var oddsNote = r.odds < 0.05 ? " (odds " + r.odds.toFixed(3) + " floored at 0.05)" : "";
+    var oddsNote = r.odds < 0.05 ? " (very low — counted as 5% minimum)" : "";
     var again = recompute(r);
     var ok = again === r.implied_value_usd;
     currentDetail = r;
@@ -436,11 +425,11 @@
       "<h3>Implied-value decomposition</h3>"
       + '<table class="decomp"><tbody>'
       + "<tr><td>TVL</td><td>" + fmtUsd(r.tvl_usd) + "</td></tr>"
-      + "<tr><td>Size-curve value · exp(" + R.model.size_a.toFixed(2) + " + " + R.model.size_b.toFixed(2) + " · ln TVL)</td><td>" + fmtUsd(r.size_value) + "</td></tr>"
-      + "<tr><td>Category adjustment · " + esc(r.category || "—") + "</td><td>" + fmtMult(r.cat_mult) + "</td></tr>"
-      + "<tr><td>Growth tilt · 7d " + fmtPct(r.change_7d) + "</td><td>" + fmtMult(r.growth_multiplier) + "</td></tr>"
-      + "<tr><td>Maturity · age " + fmtAge(r.age_days) + "</td><td>" + fmtMult(r.maturity_multiplier) + "</td></tr>"
-      + "<tr><td>Token odds" + oddsNote + "</td><td>" + fmtMult(oddsShown) + "</td></tr>"
+      + "<tr><td>Size — what similar-size tokens are worth</td><td>" + fmtUsd(r.size_value) + "</td></tr>"
+      + "<tr><td>Category — this category usually prices " + (r.cat_mult >= 1 ? "+" : "") + Math.round((r.cat_mult - 1) * 100) + "% vs size</td><td>" + fmtUsd(Math.round(r.size_value * r.cat_mult)) + "</td></tr>"
+      + "<tr><td>Recent growth — 7-day change</td><td>" + fmtPct(r.change_7d) + "</td></tr>"
+      + "<tr><td>Age — how long it has run</td><td>" + fmtAge(r.age_days) + "</td></tr>"
+      + "<tr><td>Launch chance — how likely a token ever appears" + oddsNote + "</td><td>" + Math.round(oddsShown * 100) + "%</td></tr>"
       + '<tr class="total"><td>Implied value</td><td>' + fmtUsd(r.implied_value_usd) + "</td></tr>"
       + "</tbody></table>"
       + '<p class="check ' + (ok ? "ok" : "bad") + '">Model check: the page recomputes this row as ' + fmtUsd(again)

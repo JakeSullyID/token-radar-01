@@ -20,7 +20,7 @@
   <div class="meta">
     <span id="meta-snapshot">Snapshot 2026-11-14</span>
     <span>DefiLlama protocol index</span>
-    <span>radar-2 model</span>
+    <span>177 ranked</span>
   </div>
 </header>
 
@@ -28,8 +28,8 @@
   <div class="kpi"><span class="kpi-num" id="kpi-watch">—</span><span class="kpi-label">Watchlist covered</span></div>
   <div class="kpi"><span class="kpi-num" id="kpi-ranked">—</span><span class="kpi-label">Ranked rows</span></div>
   <div class="kpi"><span class="kpi-num" id="kpi-ledger">—</span><span class="kpi-label">Ledger accounted</span></div>
-  <div class="kpi"><span class="kpi-num" id="kpi-auc">— / —</span><span class="kpi-label">Held-out odds AUC (fold 0 / fold 1)</span></div>
-  <div class="kpi"><span class="kpi-num" id="kpi-miss">—</span><span class="kpi-label">Size-curve blind miss vs starter (lower is better)</span></div>
+  <div class="kpi"><span class="kpi-num" id="kpi-top">—</span><span class="kpi-label">Top implied value</span></div>
+  <div class="kpi"><span class="kpi-num" id="kpi-floor">—</span><span class="kpi-label">Watchlist floor</span></div>
 </section>
 
 <section class="controls" aria-label="Board controls">
@@ -71,16 +71,13 @@
             <th data-sort="rank" aria-sort="descending">Rank</th>
             <th data-sort="name">Protocol</th>
             <th data-sort="tvl">TVL</th>
-            <th data-sort="growth">7d</th>
-            <th data-sort="age">Age</th>
-            <th data-sort="odds">Odds</th>
             <th data-sort="implied">Implied value</th>
           </tr>
         </thead>
         <tbody id="board-body"></tbody>
       </table>
     </div>
-    <p class="note">Implied value = fitted size-curve value × category adjustment × growth tilt × maturity × token odds. Click any row for the full decomposition and farm plan. “No token” means the snapshot records no token for the protocol.</p>
+    <p class="note">Implied value is what a token would be worth if this protocol launched one, judged against similar protocols that already trade. Click any row for the details and farm plan. “No token” means the snapshot records no token for the protocol.</p>
   </section>
 
   <section id="tab-live" class="panel" hidden role="tabpanel" aria-label="Live token protocols">

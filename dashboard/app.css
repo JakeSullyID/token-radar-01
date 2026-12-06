@@ -100,7 +100,7 @@ main { padding: 0 20px 40px; }
 
 /* Tables */
 .table-wrap { overflow-x: auto; margin-top: 12px; }
-table { border-collapse: collapse; width: 100%; min-width: 760px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
 thead th {
   position: sticky; top: 0; z-index: 2;
   background: var(--panel2); color: var(--muted);
@@ -110,7 +110,7 @@ thead th {
 }
 thead th:hover { color: var(--text); }
 tbody td {
-  padding: 8px 10px; border-bottom: 1px solid var(--hair);
+  padding: 10px 12px; border-bottom: 1px solid var(--hair);
   vertical-align: middle; white-space: nowrap;
 }
 tbody tr { cursor: pointer; }
@@ -131,9 +131,9 @@ tr:nth-child(-n+3) .rank { font-size: 19px; }
 .up { color: var(--green); }
 .down { color: var(--red); }
 .bar-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
-.bar { height: 8px; background: #2a3342; border-radius: 99px; width: 110px; overflow: hidden; }
+.bar { height: 8px; background: #2a3342; border-radius: 99px; width: 130px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--amber); border-radius: 99px; }
-.imp { font-family: ui-monospace, Menlo, monospace; font-weight: 700; }
+.imp { font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 15px; }
 .mono { font-family: ui-monospace, Menlo, monospace; }
 
 /* Model tab tables */
