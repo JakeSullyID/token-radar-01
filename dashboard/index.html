@@ -3,12 +3,134 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar: pre-token protocols ranked by implied value</title>
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<div id="app" aria-busy="true"></div>
+<a class="skip" href="#board-table">Skip to board</a>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>TOKEN RADAR</h1>
+      <p>Pre-token protocols, ranked by implied value</p>
+    </div>
+  </div>
+  <div class="meta">
+    <span id="meta-snapshot">Snapshot 2026-11-14</span>
+    <span>DefiLlama protocol index</span>
+    <span>radar-2 model</span>
+  </div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Key facts">
+  <div class="kpi"><span class="kpi-num" id="kpi-watch">—</span><span class="kpi-label">Watchlist covered</span></div>
+  <div class="kpi"><span class="kpi-num" id="kpi-ranked">—</span><span class="kpi-label">Ranked rows</span></div>
+  <div class="kpi"><span class="kpi-num" id="kpi-ledger">—</span><span class="kpi-label">Ledger accounted</span></div>
+  <div class="kpi"><span class="kpi-num" id="kpi-auc">— / —</span><span class="kpi-label">Held-out odds AUC (fold 0 / fold 1)</span></div>
+  <div class="kpi"><span class="kpi-num" id="kpi-miss">—</span><span class="kpi-label">Size-curve blind miss vs starter (lower is better)</span></div>
+</section>
+
+<section class="controls" aria-label="Board controls">
+  <label class="ctl">Search
+    <input id="q" type="search" placeholder="Search name, category or chain" aria-label="Search name, category or chain">
+  </label>
+  <label class="ctl">Category
+    <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
+  </label>
+  <label class="ctl">Chain
+    <select id="chain" aria-label="Filter by chain"><option value="">All chains</option></select>
+  </label>
+  <label class="ctl">TVL band
+    <select id="band" aria-label="Filter by TVL band">
+      <option value="">All sizes</option>
+      <option value="50">$50M+</option>
+      <option value="25">$25–50M</option>
+      <option value="10">$10–25M</option>
+      <option value="5">$5–10M</option>
+    </select>
+  </label>
+  <button id="watchlist-only" class="toggle" type="button" aria-pressed="false">Watchlist only</button>
+  <span class="count" id="row-count" aria-live="polite"></span>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="board">Board</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-tab="live">Live token</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-tab="ledger">Ledger (758)</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-tab="model">Model</button>
+</nav>
+
+<main id="main">
+  <section id="tab-board" class="panel" role="tabpanel" aria-label="Ranked board">
+    <div class="table-wrap">
+      <table id="board-table">
+        <thead>
+          <tr>
+            <th data-sort="rank" aria-sort="descending">Rank</th>
+            <th data-sort="name">Protocol</th>
+            <th data-sort="tvl">TVL</th>
+            <th data-sort="growth">7d</th>
+            <th data-sort="age">Age</th>
+            <th data-sort="odds">Odds</th>
+            <th data-sort="implied">Implied value</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <p class="note">Implied value = fitted size-curve value × category adjustment × growth tilt × maturity × token odds. Click any row for the full decomposition and farm plan. “No token” means the snapshot records no token for the protocol.</p>
+  </section>
+
+  <section id="tab-live" class="panel" hidden role="tabpanel" aria-label="Live token protocols">
+    <p class="note">These protocols already trade, so their market cap is a fact, not a model. They are set aside from the pre-token ranking — they are the peers the size curve and the token-odds model are fitted on.</p>
+    <div class="table-wrap">
+      <table id="live-table">
+        <thead><tr><th>#</th><th>Protocol</th><th>TVL</th><th>7d</th><th>Market cap</th><th>Token</th></tr></thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-ledger" class="panel" hidden role="tabpanel" aria-label="Full ledger">
+    <p class="note">All 758 protocols in the snapshot. “Ranked” rows are on the board; “live-token” rows already trade; “excluded” rows are pre-token protocols the full watchlist exclusion rule sets aside (wrapped, staked, bridged, versioned, or exchange products).</p>
+    <div class="table-wrap">
+      <table id="ledger-table">
+        <thead><tr><th>Protocol</th><th>TVL</th><th>Status</th><th>Reason</th></tr></thead>
+        <tbody id="ledger-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-model" class="panel" hidden role="tabpanel" aria-label="Model and validation">
+    <h2>How to read this radar</h2>
+    <p>Every row is a protocol the snapshot records as having <strong>no token</strong>, ranked by the implied value of a token it does not yet have. The value comes from the snapshot itself: a size curve fitted on the 119 live-token peers (log market cap on log TVL, exchanges set aside as incomparable peers), a per-category calibration, a growth tilt, a maturity factor, and a fitted probability that the protocol ever has a token. The board is 40 watchlist protocols plus 137 smaller pre-token protocols below the $50M floor that pass the full watchlist exclusion rule — wrapped, staked, bridged, versioned and exchange products are set aside in the Ledger, never ranked as launches. The Model check on each detail panel recomputes that row's implied value in this page from the same figures and says whether it matches the board.</p>
+    <h2>Formula</h2>
+    <p class="formula">implied = round( sizeCurve(TVL) × exp(category) × growthMult × maturity × odds )</p>
+    <p class="formula-sub">sizeCurve(TVL) = exp(a + b · ln TVL) · Huber fit on live peers &nbsp;·&nbsp; growthMult = 1 + 0.6 · clamp(7d, −50, 100)/100 &nbsp;·&nbsp; maturity = 0.7 + 0.3 · min(age, 1095)/1095 (unknown age = 365d) &nbsp;·&nbsp; odds = logistic P(has token) on ln TVL, age, growth, multichain, category live-share</p>
+    <h2>Fitted constants</h2>
+    <div id="model-constants" class="constants"></div>
+    <h2>Held-out validation (2-fold by slug hash)</h2>
+    <div id="model-validation"></div>
+    <h2>Live peers vs the fitted size curve</h2>
+    <div id="scatter-wrap"></div>
+    <p class="note">Log TVL on the horizontal axis, log market cap on the vertical axis. Each dot is a live-token protocol; the amber line is the fitted Huber size curve. A dot far above the line is a peer whose token trades rich against its size; far below, cheap.</p>
+    <h2>What could be wrong</h2>
+    <p>“Records no token” is a statement about the snapshot's record, not about the world: a protocol on the board may still have a token its DefiLlama record does not carry, and a launch is never guaranteed — most pre-token protocols never issue one. Implied values are this entry's own claims, never prices: they extrapolate a fitted curve far past the peers it was fitted on, and the held-out blind-miss ratio above says how far that extrapolation typically lands. Farm plans cost real money and carry smart-contract risk; never pay anyone to claim an airdrop.</p>
+  </section>
+</main>
+
+<aside id="detail" class="detail" aria-label="Protocol detail" hidden>
+  <div class="detail-head">
+    <button id="detail-close" class="close" type="button" aria-label="Close detail panel">×</button>
+    <div id="detail-rank" class="detail-rank"></div>
+    <h2 id="detail-name"></h2>
+    <p id="detail-sub" class="detail-sub"></p>
+  </div>
+  <div id="detail-body" class="detail-body"></div>
+</aside>
+
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>
